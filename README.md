@@ -12,21 +12,45 @@ A bridge to use SearXNG as an MCP server from Claude Code.
 
 ## Prerequisites
 
-1. SearXNG instance running
+1. SearXNG instance running with JSON format enabled
+
+   **Important**: SearXNG's default configuration only allows HTML format. To use this MCP server, you must enable JSON format by mounting a custom configuration file.
 
    ```bash
    # Using Docker (recommended)
-   docker run -d -p 8080:8080 searxng/searxng
+   docker run -d \
+     -p 8080:8080 \
+     -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+     -e SEARXNG_BASE_URL=http://localhost:8080/ \
+     searxng/searxng
 
    # Or install locally
    # See: https://docs.searxng.org/admin/installation.html
    ```
 
-2. Verify SearXNG is running
+   The `searxng-config/settings.yml` file in this repository already includes the necessary configuration to enable JSON format:
+
+   ```yaml
+   use_default_settings: true
+
+   search:
+     formats:
+       - html
+       - json
+
+   server:
+     secret_key: "your-secret-key-here"
+     limiter: false
+     image_proxy: true
+   ```
+
+2. Verify SearXNG is running with JSON format enabled
 
    ```bash
    curl "http://localhost:8080/search?q=test&format=json"
    ```
+
+   If you get a `403 Forbidden` error, the JSON format is not enabled. Make sure you mounted the configuration file correctly.
 
 ## Installation
 
@@ -146,14 +170,38 @@ Get latest news about "AI developments" using SearXNG
 
 ## Troubleshooting
 
+### 403 Forbidden error with JSON format
+
+If you get a `403 Forbidden` error when using `format=json`, the JSON format is not enabled in your SearXNG instance. Make sure you:
+
+1. Mount the configuration file when starting Docker:
+
+   ```bash
+   docker run -d \
+     -p 8080:8080 \
+     -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+     -e SEARXNG_BASE_URL=http://localhost:8080/ \
+     searxng/searxng
+   ```
+
+2. Verify the configuration includes JSON format:
+
+   ```bash
+   docker exec <container_id> grep -A 3 "formats" /etc/searxng/settings.yml
+   ```
+
 ### Cannot connect to SearXNG
 
 ```bash
 # Check if SearXNG is running
 curl "http://localhost:8080/search?q=test&format=json"
 
-# If not running (Docker)
-docker run -d -p 8080:8080 searxng/searxng
+# If not running (Docker) - make sure to mount the config file
+docker run -d \
+  -p 8080:8080 \
+  -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+  -e SEARXNG_BASE_URL=http://localhost:8080/ \
+  searxng/searxng
 ```
 
 ### No results returned

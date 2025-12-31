@@ -12,21 +12,45 @@ SearXNG を Claude Code から MCP サーバーとして利用するためのブ
 
 ## 前提条件
 
-1. SearXNG インスタンスが実行されていること
+1. JSON 形式を有効にした SearXNG インスタンスが実行されていること
+
+   **重要**: SearXNG のデフォルト設定では HTML 形式のみが許可されています。この MCP サーバーを使用するには、カスタム設定ファイルをマウントして JSON 形式を有効にする必要があります。
 
    ```bash
    # Docker を使用（推奨）
-   docker run -d -p 8080:8080 searxng/searxng
+   docker run -d \
+     -p 8080:8080 \
+     -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+     -e SEARXNG_BASE_URL=http://localhost:8080/ \
+     searxng/searxng
 
    # またはローカルにインストール
    # 参照: https://docs.searxng.org/admin/installation.html
    ```
 
-2. SearXNG が動作していることを確認
+   このリポジトリの `searxng-config/settings.yml` ファイルには、JSON 形式を有効にするための設定が含まれています：
+
+   ```yaml
+   use_default_settings: true
+
+   search:
+     formats:
+       - html
+       - json
+
+   server:
+     secret_key: "your-secret-key-here"
+     limiter: false
+     image_proxy: true
+   ```
+
+2. SearXNG が JSON 形式を有効にして動作していることを確認
 
    ```bash
    curl "http://localhost:8080/search?q=test&format=json"
    ```
+
+   `403 Forbidden` エラーが発生する場合、JSON 形式が有効になっていません。設定ファイルが正しくマウントされているか確認してください。
 
 ## インストール
 
@@ -146,14 +170,38 @@ SearXNG で「AI 開発」の最新ニュースを取得して
 
 ## トラブルシューティング
 
+### JSON 形式で 403 Forbidden エラーが発生する場合
+
+`format=json` を使用した際に `403 Forbidden` エラーが発生する場合、SearXNG インスタンスで JSON 形式が有効になっていません。以下を確認してください：
+
+1. Docker 起動時に設定ファイルをマウントしているか：
+
+   ```bash
+   docker run -d \
+     -p 8080:8080 \
+     -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+     -e SEARXNG_BASE_URL=http://localhost:8080/ \
+     searxng/searxng
+   ```
+
+2. 設定に JSON 形式が含まれているか確認：
+
+   ```bash
+   docker exec <container_id> grep -A 3 "formats" /etc/searxng/settings.yml
+   ```
+
 ### SearXNG に接続できない場合
 
 ```bash
 # SearXNG が起動しているか確認
 curl "http://localhost:8080/search?q=test&format=json"
 
-# 起動していない場合（Docker）
-docker run -d -p 8080:8080 searxng/searxng
+# 起動していない場合（Docker）- 必ず設定ファイルをマウントすること
+docker run -d \
+  -p 8080:8080 \
+  -v $(pwd)/searxng-config/settings.yml:/etc/searxng/settings.yml:ro \
+  -e SEARXNG_BASE_URL=http://localhost:8080/ \
+  searxng/searxng
 ```
 
 ### 結果が返ってこない場合
