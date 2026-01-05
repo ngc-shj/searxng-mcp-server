@@ -30,5 +30,7 @@ npm-debug.log*
 # MCP config (local)
 .mcp.json
 
-# SearXNG local config
-searxng-config/
+# SearXNG local config (ignore actual config, keep example)
+searxng-config/*
+!searxng-config/settings.yml.example
+

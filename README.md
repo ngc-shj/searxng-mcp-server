@@ -16,6 +16,15 @@ A bridge to use SearXNG as an MCP server from Claude Code.
 
    **Important**: SearXNG's default configuration only allows HTML format. To use this MCP server, you must enable JSON format by mounting a custom configuration file.
 
+   First, create your configuration file from the example:
+
+   ```bash
+   cp searxng-config/settings.yml.example searxng-config/settings.yml
+   # Edit settings.yml to set your own secret_key
+   ```
+
+   Then start SearXNG with the configuration:
+
    ```bash
    # Using Docker (recommended)
    docker run -d \
@@ -28,7 +37,7 @@ A bridge to use SearXNG as an MCP server from Claude Code.
    # See: https://docs.searxng.org/admin/installation.html
    ```
 
-   The `searxng-config/settings.yml` file in this repository already includes the necessary configuration to enable JSON format:
+   The `searxng-config/settings.yml.example` file includes the necessary configuration to enable JSON format:
 
    ```yaml
    use_default_settings: true

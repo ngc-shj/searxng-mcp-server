@@ -16,6 +16,15 @@ SearXNG を Claude Code から MCP サーバーとして利用するためのブ
 
    **重要**: SearXNG のデフォルト設定では HTML 形式のみが許可されています。この MCP サーバーを使用するには、カスタム設定ファイルをマウントして JSON 形式を有効にする必要があります。
 
+   まず、サンプルファイルから設定ファイルを作成します：
+
+   ```bash
+   cp searxng-config/settings.yml.example searxng-config/settings.yml
+   # settings.yml を編集して独自の secret_key を設定してください
+   ```
+
+   次に、設定ファイルをマウントして SearXNG を起動します：
+
    ```bash
    # Docker を使用（推奨）
    docker run -d \
@@ -28,7 +37,7 @@ SearXNG を Claude Code から MCP サーバーとして利用するためのブ
    # 参照: https://docs.searxng.org/admin/installation.html
    ```
 
-   このリポジトリの `searxng-config/settings.yml` ファイルには、JSON 形式を有効にするための設定が含まれています：
+   `searxng-config/settings.yml.example` ファイルには、JSON 形式を有効にするための設定が含まれています：
 
    ```yaml
    use_default_settings: true
